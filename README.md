@@ -1,6 +1,6 @@
 # Stet: KatePass in a font
 
-Sick of waiting for a full KatePass run? Stet marks the mechanical fixes while you type. The font does it: no server, no AI call, no waiting.
+Instant copy edits while you draft. Stet marks the mechanical fixes as you type, and the font does all of it: no server, no AI call, no waiting.
 
 ![The sentence "We utilize docs, guides and tools in order to ship 40% faster," with the font's corrections drawn above it](docs/images/hero.png)
 
