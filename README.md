@@ -1,5 +1,7 @@
 # Stet: KatePass in a font
 
+[![Every Frontier: Experiment](https://frontier.every.to/badge/v2/experiment.svg)](https://frontier.every.to/experiments/stet-katepass-in-a-font?utm_source=frontier&utm_medium=readme&utm_content=stet_badge)
+
 Instant copy edits while you draft. Stet marks the mechanical fixes as you type, and the font does all of it: no server, no AI call, no waiting.
 
 ![The sentence "We utilize docs, guides and tools in order to ship 40% faster," with the font's corrections drawn above it](docs/images/hero.png)
@@ -7,6 +9,9 @@ Instant copy edits while you draft. Stet marks the mechanical fixes as you type,
 The text above is plain text. The typeface finds the slips, strikes them out, and draws the correction. "Stet" is the proofreader's word for "let it stand."
 
 **Try it:** [the live editor](https://claude.ai/artifact/4AVgNbVg6DcPJMWSkU2SvQ), or clone this repo, run `python3 -m http.server`, and open `http://localhost:8000`.
+
+> [!NOTE]
+> This is an experiment, provided as is, with no support, maintenance, or guarantees. Check its suggestions before you accept them.
 
 ## The experiment
 
@@ -154,3 +159,5 @@ compares the result with the clean copy (`ss01`) and the score (`ss06`). Rebuild
 ### Training data
 
 The comma patterns were learned from private edited drafts. Neither the drafts nor the training scripts are in this repo. `test_model.py` and `test_articles.py` need your own JSON file of paragraphs.
+
+[![Every Frontier. Made by Every's Frontier team. Subscribe to Every](https://frontier.every.to/badge/v2/strip.svg)](https://every.to/subscribe?utm_source=frontier&utm_medium=readme&utm_content=stet_footer)
