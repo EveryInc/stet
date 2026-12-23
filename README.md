@@ -114,7 +114,12 @@ Read these with care. The rough draft was written with the rules in mind, and a 
 
 ### Credits
 
-Inspired by [Slop Sans](https://github.com/context-dot-dev/slopsans) and [Geist Mono Highlight](https://geist-mono-highlight.vercel.app). Letters are from [Newsreader](https://github.com/productiontype/Newsreader). The fonts here are under the SIL Open Font License, in [OFL.txt](OFL.txt). Built by Jannik Jung with Claude.
+Inspired by [Slop Sans](https://github.com/context-dot-dev/slopsans) and [Geist Mono Highlight](https://geist-mono-highlight.vercel.app). Letters are from [Newsreader](https://github.com/productiontype/Newsreader). Built by Jannik Jung with Claude.
+
+### License
+
+- **Code:** MIT, in [LICENSE](LICENSE).
+- **Fonts:** SIL Open Font License 1.1, in [OFL.txt](OFL.txt). This covers the `Stet-*` files, the files in `source/`, and the font embedded in `index.html`. Fonts you build from Newsreader must stay under it too.
 
 ## Technical notes
 
