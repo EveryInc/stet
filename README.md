@@ -115,7 +115,7 @@ Read these with care. The rough draft was written with the rules in mind, and a 
 - It can't judge unclear pronouns, tense, repeated ideas, or rewrites.
 - Outside this editor, a mark can vanish when its phrase wraps across two lines.
 - A phrase that is only partly bold or italic isn't marked.
-- Not tested in Safari, on a real phone, or in Word, Pages, or Obsidian.
+- The editor works in Chrome and in Safari's engine on a Mac. Not tested on a real phone, or in Word, Pages, or Obsidian.
 
 ### Credits
 
@@ -155,6 +155,11 @@ every possible place and compares the marks. Other apps don't do this, so a mark
 `accept.js` turns the numbers into edits. So the page holds the text of each fix but no rules of its own. "Let it stand" puts U+2060 in
 front of a phrase, and copying removes it. `test_accept.py [paragraphs.json count]` runs `accept.js` on the font's read-out and
 compares the result with the clean copy (`ss01`) and the score (`ss06`). Rebuild all three styles together.
+
+Safari needs a few workarounds. It gives real spaces their normal width whatever the font says, and measures each side of a dash
+separately, so the hidden copy uses U+2420, U+2421, and U+2422, which the font treats as a space, an em dash, and an en dash. It also
+rounds each letter's box outward by up to a pixel, so the page measures at 1,000 px, where one code step is 5 px. In editable text it
+breaks up phrases at no-break spaces unless `-webkit-nbsp-mode: normal` is set.
 
 ### Training data
 

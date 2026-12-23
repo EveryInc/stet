@@ -2,7 +2,7 @@
 import sys
 from fontTools.ttLib import TTFont
 from marks import Font
-F = Font(); U = {g: chr(c) for c, g in TTFont("dist/kate.ttf").getBestCmap().items() if c not in (160, 0x2005, 0x2011, 0x2215)}
+F = Font(); U = {g: chr(c) for c, g in TTFont("dist/kate.ttf").getBestCmap().items() if c not in (160, 0x2005, 0x2011, 0x2215, 0x2420, 0x2421, 0x2422)}
 def clean(t):
     return "".join("".join(chr(int(x, 16)) for x in g[4:].split("_")) if g.startswith("fix_") else "" if g in ("gone", "uni2060") else U.get(g, f"<{g}>") for _, g in F.shape(t, ss01=True, liga=False))
 CASES = {"We met at 9pm.": "We met at 9 p.m.", "Doors open at 9 AM, not 10pm sharp.": "Doors open at 9 a.m., not 10 p.m. sharp.", "It took 1st place in the 3rd round.": "It took first place in the third round.",

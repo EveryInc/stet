@@ -11,7 +11,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-section,header{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*,header>*{max-width:1160px;margin-inline:auto}
+section,header{padding:clamp(32px,5vw,64px) max(5vw,16px,50% - 580px)}
 h1,h2{font-family:KF,Georgia,serif;font-weight:400;font-feature-settings:"calt" 0;line-height:1.1;margin-block:0 12px}
 h1{font-size:clamp(34px,5vw,48px)}h2{font-size:clamp(28px,4vw,36px)}h3{font-size:17px;line-height:1.35;margin:0 0 4px}
 p{margin:0}p>span,.intro p{display:block;max-width:66ch}.spec span{max-width:none}.soft{color:var(--soft)}a{color:inherit;text-underline-offset:3px}
@@ -46,7 +46,7 @@ button:disabled{opacity:.45;cursor:default}
 .tabs button{border:0;border-radius:0;background:none;color:var(--soft);min-height:48px;box-shadow:inset 0 -3px transparent}
 .tabs button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--red)}.tabs #reset{margin-left:auto;font-weight:400}
 .tabs :focus-visible{outline-offset:-3px}
-#draft{--strict:50;min-height:340px;padding:18px clamp(18px,4vw,40px) 26px;font-size:22px;line-height:2.1;white-space:pre-wrap;overflow-wrap:break-word;outline:0;position:relative;font-variation-settings:"MARK" 100,"DRAW" 100,"STRC" var(--strict);transition:font-variation-settings .45s ease-out}
+#draft{-webkit-nbsp-mode:normal;line-break:auto;--strict:50;min-height:340px;padding:18px clamp(18px,4vw,40px) 26px;font-size:22px;line-height:2.1;white-space:pre-wrap;overflow-wrap:break-word;outline:0;position:relative;font-variation-settings:"MARK" 100,"DRAW" 100,"STRC" var(--strict);transition:font-variation-settings .45s ease-out}
 #draft.off{font-variation-settings:"MARK" 0,"DRAW" 100,"STRC" var(--strict)}#draft.draw{transition:none;animation:draw 1.3s cubic-bezier(.4,0,.4,1)}
 @keyframes draw{from{font-variation-settings:"MARK" 100,"DRAW" 0,"STRC" var(--strict)}}
 #draft.empty::before{content:attr(data-ph);position:absolute;color:var(--soft);pointer-events:none}
@@ -61,7 +61,7 @@ button:disabled{opacity:.45;cursor:default}
 #draft.hit{cursor:pointer}.page{position:relative}.page #draft{z-index:1}#glow i{position:absolute;border-radius:3px;background:light-dark(#00000014,#ffffff24)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.keys{font-size:14px;margin-top:6px}kbd{font:inherit;font-weight:600}#unstet{margin-top:4px}@media(hover:none){.keys{display:none!important}}
 .md{font-style:normal;font-weight:400}.probe .fn{font-feature-settings:"calt" 0}
-.probe{position:absolute;left:0;top:0;height:0;width:10px;overflow:hidden;visibility:hidden;white-space:pre;font:400 20px KF;font-feature-settings:"calt","ss01";contain:strict}.gauge{font-size:200px}.gauge span{display:inline-block}
+.probe{position:absolute;left:0;top:0;height:0;width:10px;overflow:hidden;visibility:hidden;white-space:pre;font:400 20px KF;font-feature-settings:"calt","ss01";contain:strict}.gauge{font-size:1000px}.gauge span{display:inline-block}
 :root[data-theme=dark] .k{font-palette:--night}:root .k.green{font-palette:--green}:root[data-theme=dark] .k.green{font-palette:--greennight}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .k{font-palette:--night}:root:not([data-theme=light]) .k.green{font-palette:--greennight}}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px 40px;margin-block:20px 40px}
@@ -174,8 +174,11 @@ $('cv').innerHTML=GROUPS.map((g,i)=>`<label><input type="checkbox" id="cv0${i+1}
 const NB='\u00a0',CARET='\u2005',HOLD={' ':NB,'-':'\u2011','/':'\u2215'},GLUE=__GLUE__.map(p=>new RegExp(p,'g')),LIST=new RegExp(__LIST__,'g');
 const plain=s=>s.replace(/[\u00a0\u2005]/g,' ').replace(/\u2011/g,'-').replace(/\u2215/g,'/').replace(/\r\n?/g,'\n');
 const probe=document.body.appendChild(Object.assign(document.createElement('div'),{className:'probe',ariaHidden:'true'})),seen=new Map(),held=new Map();
+// Safari gives every real space its normal width, whatever the font says. Anything that is measured uses U+2420 instead, which the font treats as a space.
+// It also measures each side of a dash on its own, so dashes get stand-ins too.
+const stiff=s=>s.replace(/[ \u00a0]/g,'\u2420').replace(/—/g,'\u2421').replace(/–/g,'\u2422'),firm=n=>{const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())x.data=stiff(x.data)};
 const carets=p=>{if(seen.has(p))return seen.get(p);const c=[...p.matchAll(LIST)].map(m=>m.index+m[0].lastIndexOf(' ',m[0].length-2)),hit=[];
- if(c.length){probe.textContent=p;const n=probe.firstChild,g=document.createRange();for(const i of c){g.setStart(n,i);g.setEnd(n,i+1);if(g.getBoundingClientRect().width>7)hit.push(i)}}
+ if(c.length){probe.textContent=stiff(p);const n=probe.firstChild,g=document.createRange();for(const i of c){g.setStart(n,i);g.setEnd(n,i+1);if(g.getBoundingClientRect().width>7)hit.push(i)}}
  if(seen.size>400)seen.clear();seen.set(p,hit);return hit};
 const glue=(p,col=1e6)=>{const key=col+p;if(held.has(key))return held.get(key);let o=p.split('');
  for(const r of GLUE)for(const m of p.matchAll(r)){let a=m.index,b=a+m[0].length;const n=[];for(let i=a;i<b;i++)if(HOLD[p[i]])n.push(i);if(!n.length)continue;
@@ -244,13 +247,14 @@ el.addEventListener('animationend',()=>el.classList.remove('draw'));
 const STEP=.06,READ=__READ__,gauge=probe.cloneNode();gauge.className='probe gauge';document.body.append(gauge);
 __ACCEPT__
 // a line's marks, read from the widths of its letters. The gauge holds the same markup as the draft, so both are shaped alike.
-const known=new Map(),INK=/[\x20-\x7e\u00a0\u2005\u2011\u2215–—‘’“”]/;
+// One code step is 5px here, because Safari rounds each letter's box outward by up to a pixel.
+const known=new Map(),INK=/[\x20-\x7e\u00a0\u2420-\u2422\u2005\u2011\u2215–—‘’“”]/;
 const rules=()=>`${axis()}|${offs()}`;
 const readAll=(L,H)=>{const k=rules(),need=[...new Set(H.map((_,i)=>i))].filter(i=>!known.has(k+H[i]));if(!need.length)return;
  gauge.style.fontVariationSettings=`"STRC" ${axis()}`;gauge.style.fontFeatureSettings=css(['calt','ss08',...offs()]);
- gauge.innerHTML=need.map(i=>`<div>${H[i]}</div>`).join('');const r=document.createRange();
+ gauge.innerHTML=need.map(i=>`<div>${H[i]}</div>`).join('');firm(gauge);const r=document.createRange();
  need.forEach((i,n)=>{const codes=[];let at=0;const w=document.createTreeWalker(gauge.children[n],NodeFilter.SHOW_TEXT);let x;
-  while(x=w.nextNode()){const dig=(a,z)=>{r.setStart(x,a);r.setEnd(x,z);const c=Math.round(r.getBoundingClientRect().width);if(!c)return;if(z-a===1){if(INK.test(x.data[a]))codes[at+a]=c;return}const m=(a+z)>>1;dig(a,m);dig(m,z)};if(x.length)dig(0,x.length);at+=x.length}
+  while(x=w.nextNode()){const dig=(a,z)=>{r.setStart(x,a);r.setEnd(x,z);const c=Math.round(r.getBoundingClientRect().width/5);if(!c)return;if(z-a===1){if(INK.test(x.data[a]))codes[at+a]=c;return}const m=(a+z)>>1;dig(a,m);dig(m,z)};if(x.length)dig(0,x.length);at+=x.length}
   known.set(k+H[i],marksOf(L[i],codes,READ))});gauge.textContent=''};
 const read=s=>{const h=line(glue(s),true);readAll([s],[h]);return known.get(rules()+h)};
 const marksAt=i=>{const L=text.split('\n'),h=drawn[i];if(h===undefined)return[];readAll([L[i]],[h]);return known.get(rules()+h)};
@@ -259,7 +263,7 @@ const count=()=>{clearTimeout(timer);if(!ready)return;const L=text.split('\n'),H
  if(need.length){if(known.size>3000)known.clear();const some=need.slice(0,8);readAll(some.map(i=>L[i]),some.map(i=>H[i]));if(need.length>8){timer=setTimeout(count,0);return}}
  const M=H.flatMap(h=>known.get(k+h)||[]),red=M.filter(isFix).length,blue=M.length-red,words=(text.match(/[A-Za-z0-9][\w'’.-]*/g)||[]).length;
  GROUPS.forEach((_,g)=>$('n'+(g+1)).textContent=M.filter(m=>m.group===g+1).length||'');
- const m=$('meter'),html=H.filter(Boolean).map(h=>`<span>${h.replace(/\n$|<br>$/,'')}</span>`).join('');if(m.dataset.h!==html){m.innerHTML=html;m.dataset.h=html}
+ const m=$('meter'),html=H.filter(Boolean).map(h=>`<span>${h.replace(/\n$|<br>$/,'')}</span>`).join('');if(m.dataset.h!==html){m.innerHTML=html;firm(m);m.dataset.h=html}
  m.style.fontFeatureSettings=css(['calt','ss06',...offs()]);m.style.fontVariationSettings=`"STRC" ${axis()}`;m.style.fontSize=Math.min(130,m.clientWidth/Math.max(1,M.length*STEP)-.5)+'px';
  const s=(n,w)=>`${n} ${w}${n===1?'':'s'}`;$('scoreT').textContent=!words?'The score appears as you write.':M.length?`${s(red,'fix').replace('fixs','fixes')}, ${s(blue,'question')}. That’s ${Math.round(M.length/words*1000)/10} marks per 100 words.`:'No marks. Nothing to fix here.';
  $('all').disabled=!red||f.view.value==='none';$('all').textContent=red>1?`Accept all ${red} fixes`:red?'Accept 1 fix':'Accept all fixes';$('undo').disabled=!past.length;

@@ -21,7 +21,7 @@ SRC = f"source/Newsreader-{STYLE}.ttf"
 f = TTFont(SRC, recalcTimestamp=False)
 for t in f["cmap"].tables:
     if t.isUnicode(): 
-        for a, b in ((0xa0, 0x20), (0x2011, 0x2d), (0x2215, 0x2f)): t.cmap[a] = t.cmap[b]      # to every rule, the no-break forms are a space, a hyphen, and a slash
+        for a, b in ((0xa0, 0x20), (0x2420, 0x20), (0x2421, 0x2014), (0x2422, 0x2013), (0x2011, 0x2d), (0x2215, 0x2f)): t.cmap[a] = t.cmap[b]      # to every rule, the no-break forms are a space, a hyphen, and a slash. U+2420 to U+2422 are a space and two dashes to measure with: Safari ignores the font's width for real spaces, and measures each side of a dash on its own
 cmap = f.getBestCmap(); glyf = f["glyf"]; hmtx = f["hmtx"]
 CH = string.ascii_letters + string.digits + " .,;:!?'\"()&%$/-–—‘’“”\u00a0"
 base = {c: cmap[ord(c)] for c in CH if ord(c) in cmap}
