@@ -1,0 +1,7 @@
+Why we stopped Writing Documentation by hand
+Last spring our team had 3 engineers and a backlog that was growing 40% every month. We tried to utilize a wiki in order to keep up, but folks just stopped reading it. The thing is, nobody has time to update a page that is going to be wrong by Friday.
+So we built a small agent. It reads the code , writes a draft, and then posts it to Slack - usually before lunch. It was really surprising how quickly the team started to trust it!
+Our co-founder was skeptical at first. "I have seen a lot of demos", she told me. Due to the fact that she had been burned by a start-up selling the same promise, she asked for proof. We ran the agent on ten repositories over the last two months and it caught 85% of the outdated pages. The remaining pages were mostly API references, tutorials and changelogs.
+There are many teams that use AI native tools for this now. What is different here is that the agent is able to admit when it does not know. It leaves a note & moves on. In the example above, it flagged a login page that had been deleted 6 weeks earlier — nobody had noticed.
+The whole thing cost us around $5M in saved engineering time, or so our Head of Engineering likes to joke on Twitter. The real number is closer to 10k. Whether or not it holds up at a bigger company is an open question. But for less than 20 people, it is important to note that the end result is very good docs with basically no meetings.
+If you want to login and try it, the plug-in is free. We will share more info next week.

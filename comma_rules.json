@@ -1,0 +1,43 @@
+{
+ "patterns": [
+  [
+   "first=low",
+   "lastS=True",
+   "len=1"
+  ],
+  [
+   "lastS=False",
+   "len=1",
+   "stop=True"
+  ],
+  [
+   "chain=True",
+   "first=cap",
+   "pre=cap"
+  ],
+  [
+   "first=low",
+   "len=1",
+   "presuf=ing"
+  ],
+  [
+   "first=art",
+   "len=2",
+   "next=art"
+  ]
+ ],
+ "roles": [
+  "author",
+  "ceo",
+  "cofounder",
+  "creator",
+  "director",
+  "editor",
+  "founder",
+  "head",
+  "host",
+  "partner",
+  "president",
+  "writer"
+ ]
+}

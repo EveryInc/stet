@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stet font prototype</title>
+<meta name="claude:search" content="An experiment write-up with a live editor, set in a font that copy-edits as you type. House-style slips are struck in red with the correction drawn above, and judgment calls are marked in blue. Try two sample drafts or your own text with light Markdown, click a mark to accept the fix or let it stand, accept all fixes at once, watch a live draft score, switch rules on and off, set how strict it is, choose ink colors, and download the font in regular, bold, and italic. Like a red-pencil proofreader or grammar checker built into a typeface.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&display=swap">
+<style>
+@font-face{font-family:KF;src:url(data:font/woff2;base64,__FONT__) format("woff2")}
+@font-face{font-family:KF;font-weight:700;src:url(Stet-Bold.woff2) format("woff2")}@font-face{font-family:KF;font-style:italic;src:url(Stet-Italic.woff2) format("woff2")}
+@font-palette-values --night{font-family:KF;base-palette:1}@font-palette-values --green{font-family:KF;base-palette:2}@font-palette-values --greennight{font-family:KF;base-palette:3}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#161616,#ededed);--soft:light-dark(#595959,#a9a9a9);--red:light-dark(#cc2921,#ff786b);--blue:light-dark(#2966c7,#80b8ff);--line:light-dark(#d6d6d6,#3b3b3b);--panel:light-dark(#f4f4f4,#212121);--field:light-dark(#b9231c,#8a1c16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*,header>*{max-width:1160px;margin-inline:auto}
+h1,h2{font-family:KF,Georgia,serif;font-weight:400;font-feature-settings:"calt" 0;line-height:1.1;margin-block:0 12px}
+h1{font-size:clamp(34px,5vw,48px)}h2{font-size:clamp(28px,4vw,36px)}h3{font-size:17px;line-height:1.35;margin:0 0 4px}
+p{margin:0}p>span,.intro p{display:block;max-width:66ch}.spec span{max-width:none}.soft{color:var(--soft)}a{color:inherit;text-underline-offset:3px}
+.k{font-family:KF,Georgia,serif;font-variation-settings:"MARK" 100,"DRAW" 100;font-feature-settings:"calt" 1}
+.spec{font-feature-settings:"calt","ss07";font-size:clamp(20px,6.1vw,70px);line-height:1.75;padding:12px 0 8px;white-space:nowrap;animation:ink 1.1s .3s ease-out backwards}
+@keyframes ink{from{font-variation-settings:"MARK" 100,"DRAW" 0}}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 48px}
+#try{background:var(--panel)}
+.work{display:grid;gap:20px;margin-top:20px}
+@media(min-width:980px){.work{grid-template-columns:300px minmax(0,1fr);align-items:start}}
+form{display:grid;gap:22px}
+@media(min-width:600px) and (max-width:979px){form{grid-template-columns:1fr 1fr}}
+.desk{display:grid;gap:22px}.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:22px 18px;align-items:start}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:17px;padding:0;margin-bottom:8px}
+.sub{font-weight:600;font-size:15px;margin:14px 0 6px}
+.opts{display:grid;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.opts label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 12px;cursor:pointer}.opts label+label{border-top:1px solid var(--line)}
+.opts small{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+input{accent-color:var(--red);width:18px;height:18px;margin:3px 0 0;flex:none}
+.opts.tight label{min-height:40px;padding:7px 12px}.opts output{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+.inks{display:flex;flex-wrap:wrap;border-top:1px solid var(--line)}.inks label{flex:1 1 130px;align-items:center}.inks label+label{border:0}.inks input{width:32px;height:26px;margin:0;padding:0;border:1px solid var(--line);border-radius:4px;background:none}
+input[type=range]{width:100%;height:32px;margin:0;display:block}#again{margin-top:10px;width:100%}
+.gap{margin-top:36px}.feats{margin-bottom:44px}.feats p{color:var(--soft);padding:6px 0}.feats code{display:inline-block;margin-left:10px;color:var(--ink)}
+@media(min-width:600px) and (max-width:979px){.tall{grid-row:span 2}}
+fieldset:disabled label,.dim{opacity:.45;cursor:default}
+.hint{font-size:14px;color:var(--soft);margin-top:8px;min-height:1.4em}
+button{font:600 15px/1.2 "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.paper{background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:none;color:var(--soft);min-height:48px;box-shadow:inset 0 -3px transparent}
+.tabs button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--red)}.tabs #reset{margin-left:auto;font-weight:400}
+.tabs :focus-visible{outline-offset:-3px}
+#draft{--strict:50;min-height:340px;padding:18px clamp(18px,4vw,40px) 26px;font-size:22px;line-height:2.1;white-space:pre-wrap;overflow-wrap:break-word;outline:0;position:relative;font-variation-settings:"MARK" 100,"DRAW" 100,"STRC" var(--strict);transition:font-variation-settings .45s ease-out}
+#draft.off{font-variation-settings:"MARK" 0,"DRAW" 100,"STRC" var(--strict)}#draft.draw{transition:none;animation:draw 1.3s cubic-bezier(.4,0,.4,1)}
+@keyframes draw{from{font-variation-settings:"MARK" 100,"DRAW" 0,"STRC" var(--strict)}}
+#draft.empty::before{content:attr(data-ph);position:absolute;color:var(--soft);pointer-events:none}
+#draft .md{font-style:normal;font-weight:400;color:var(--soft);opacity:.65}#draft .h{font-size:1.4em;line-height:1.6}#draft .fn{font-feature-settings:"sups"}
+.paper:has(#draft:focus-visible){border-color:var(--blue)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 20px;align-items:center;padding:10px clamp(18px,4vw,40px);border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+.meter{height:17px;overflow:hidden;white-space:pre;color:var(--bg);line-height:17px;font-size:130px}.meter span{position:relative;top:calc(8.5px - .4725em)}
+@media(max-width:860px){.score{grid-template-columns:minmax(0,1fr)}}
+.do{display:flex;gap:8px;flex-wrap:wrap}.score button,#menu button{min-height:36px;padding:0 12px;font-size:14px}#all,#yes{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#menu{position:fixed;inset:auto;margin:0;padding:12px;width:max-content;max-width:min(320px,calc(100vw - 16px));border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:0 6px 24px #0003;font-size:16px}
+#menu .hint{margin:2px 0 10px;min-height:0}#menu s{color:var(--red)}#menu b{font-weight:600}#menu [hidden]{display:none}
+#draft.hit{cursor:pointer}.page{position:relative}.page #draft{z-index:1}#glow i{position:absolute;border-radius:3px;background:light-dark(#00000014,#ffffff24)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.keys{font-size:14px;margin-top:6px}kbd{font:inherit;font-weight:600}#unstet{margin-top:4px}@media(hover:none){.keys{display:none!important}}
+.md{font-style:normal;font-weight:400}.probe .fn{font-feature-settings:"calt" 0}
+.probe{position:absolute;left:0;top:0;height:0;width:10px;overflow:hidden;visibility:hidden;white-space:pre;font:400 20px KF;font-feature-settings:"calt","ss01";contain:strict}.gauge{font-size:200px}.gauge span{display:inline-block}
+:root[data-theme=dark] .k{font-palette:--night}:root .k.green{font-palette:--green}:root[data-theme=dark] .k.green{font-palette:--greennight}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .k{font-palette:--night}:root:not([data-theme=light]) .k.green{font-palette:--greennight}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px 40px;margin-block:20px 40px}
+.rules{border-top:1px solid var(--line);margin-block:16px 12px}
+.rules div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 32px;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0}
+.rules .k{font-size:21px;line-height:2}
+@media(max-width:640px){.rules div{grid-template-columns:minmax(0,1fr);padding:12px 0 4px}#draft{font-size:19px}.rules .k{font-size:19px}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 48px;margin-top:20px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 72px;gap:12px;align-items:center;font-size:15px;margin-top:8px}.bar i{display:block;height:18px;background:var(--soft)}.bar.n i{background:var(--red)}.bar b{text-align:right}
+ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin-bottom:4px;max-width:66ch}
+#get{background:var(--field);color:#fff}#get .soft{color:#ffe3e0}#get button{border-color:#fff;background:#fff;color:#8a1c16}.btns b{flex:0 0 120px;align-self:center}.two button{background:none!important;color:#fff!important}.btns.two{margin-top:0}
+#get :focus-visible{outline-color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-block:20px 8px}
+#get .steps{margin-block:32px 28px}code{font-size:.9em;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){#draft{transition:none}#draft.draw{animation:none}.spec{animation:none}}
+</style></head><body>
+<header>
+<h1>Stet, a font that copy-edits</h1>
+<p class="k spec"><span>We utilize docs, guides and tools</span> <span>in order to ship 40% faster.</span></p>
+<div class="intro"><p>This sentence is plain text. The typeface itself finds the slips, strikes them out, and draws the correction above, as a copy editor would with a red pencil. No script or AI runs while you read it.</p>
+<p class="soft">The experiment asks how much of Every’s house style fits inside a single font file. The answer so far: most of the mechanical rules, plus one small model. “Stet” is the proofreader’s word for “let it stand.”</p></div>
+</header>
+
+<section id="try"><h2>Try it</h2>
+<p class="soft"><span>Both drafts are made up and full of slips. Click a mark to accept its fix or let it stand. You can also edit the text, or switch to your own, which stays on this page. Use <code># heading</code>, <code>**bold**</code>, <code>*italic*</code>, and <code>[^1]</code> for a footnote number.</span><span class="keys" id="tip">Keyboard: <kbd>⌘ Return</kbd> or <kbd>Ctrl Enter</kbd> opens the mark at the cursor, or the next one.</span></p>
+<div class="work">
+<form id="set" aria-label="Settings">
+<fieldset><legend>View</legend><div class="opts">
+<label><input type="radio" name="view" value="all" checked><span>Marks</span></label>
+<label><input type="radio" name="view" value="clean"><span>Clean copy<small>A preview with every fix. Copying still gives you the original until you accept the fixes.</small></span></label>
+<label><input type="radio" name="view" value="none"><span>No marks</span></label></div>
+</fieldset>
+<fieldset id="fsLevel"><legend><label for="level">How strict</label></legend>
+<input type="range" id="level" min="0" max="3" step="1" value="2" aria-describedby="levelT"><p class="hint" id="levelT"></p></fieldset>
+<fieldset id="fsRules" class="tall"><legend>Rules</legend><div class="opts tight" id="cv"></div><p class="hint">Numbers show the marks in this draft. Uncheck a rule to ignore it.</p></fieldset>
+</form>
+<div class="desk"><div class="paper">
+<p id="said" class="sr" role="status"></p><div class="tabs" role="group" aria-label="Draft"><button type="button" data-t="essay">Rough essay</button><button type="button" data-t="email">Launch email</button><button type="button" data-t="own">Try your own</button><button type="button" id="reset">Reset draft</button></div>
+<div class="score"><div class="meter k" id="meter" aria-hidden="true"></div><p id="scoreT"></p><div class="do"><button type="button" id="undo" disabled>Undo</button><button type="button" id="all" disabled>Accept all fixes</button></div></div>
+<div class="page"><div id="glow" aria-hidden="true"></div><div id="draft" class="k" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" aria-label="Draft text" data-ph="Type or paste your own draft here." aria-describedby="tip"></div></div>
+</div>
+<div id="menu" popover="manual" role="dialog" aria-label="This mark"><p id="menuT"></p><p class="hint" id="menuG"></p><div class="do"><button type="button" id="yes">Accept</button><button type="button" id="no">Let it stand</button></div></div>
+<div class="more" role="group" aria-label="Appearance and exceptions">
+<fieldset id="fsLook"><legend>How marks look</legend><div class="opts">
+<label><input form="set" type="radio" name="look" value="" checked><span>Clean pencil</span></label>
+<label><input form="set" type="radio" name="look" value="ss04"><span>Hand-drawn</span></label>
+<label><input form="set" type="radio" name="look" value="ss05"><span>Highlighter</span></label></div>
+<button type="button" id="again">Draw the marks again</button></fieldset>
+<fieldset id="fsInk"><legend>Ink</legend><div class="opts">
+<label><input form="set" type="radio" name="ink" value="" checked><span>Red and blue</span></label>
+<label><input form="set" type="radio" name="ink" value="green"><span>Green and purple</span></label>
+<label><input form="set" type="radio" name="ink" value="own" id="inkOwn"><span>Your own</span></label>
+<div class="inks"><label><input form="set" type="color" id="inkA" value="#d1006c">Fixes</label><label><input form="set" type="color" id="inkB" value="#00829b">Questions</label></div></div></fieldset>
+<fieldset><legend>Text</legend><div class="opts">
+<label><input form="set" type="checkbox" id="liga" checked><span>Joined letters<small>As in “first” and “office”</small></span></label>
+<label><input form="set" type="checkbox" id="pnum"><span>Natural number spacing<small>Off, digits line up in columns</small></span></label></div></fieldset>
+<fieldset id="fsStet"><legend>Exceptions</legend>
+<p class="hint" id="msg"></p>
+<button type="button" id="unstet">Mark them again</button></fieldset>
+</div></div></section>
+
+<section><h2>What’s inside</h2>
+<div class="steps">
+<div><h3>Fonts can already swap letters</h3><p class="soft">The feature that turns “f” and “i” into one joined shape can also match longer patterns, such as a whole phrase.</p></div>
+<div><h3>Here, they swap in marked letters</h3><p class="soft">When text matches a rule, the font uses copies of the same letters with a line through them. The last one carries the correction.</p></div>
+<div><h3>It happens every time text is drawn</h3><p class="soft">Marks appear as you type because the app asks the font for shapes on every change. The text itself stays as you typed it until you accept a fix.</p></div>
+</div>
+<h3>Written by hand: __PHRASES__ phrases, plus patterns for numbers, titles, and punctuation</h3>
+<div class="rules" id="rules"></div>
+<h3 class="gap">OpenType features at work</h3>
+<div class="rules feats">
+<div><b>Contextual alternates</b><p>Run every rule and the comma model. On by default in browsers.<code>calt</code></p></div>
+<div><b>Character variants</b><p>One off switch for each group of rules.<code>cv01–cv09</code></p></div>
+<div><b>Feature variations</b><p>The strictness slider: the font swaps in different rules as an axis moves.<code>STRC</code></p></div>
+<div><b>Variation axes</b><p>Fade the ink, or draw each line and raise its correction.<code>MARK DRAW</code></p></div>
+<div><b>Stylistic sets</b><p>Clean copy, hand-drawn, highlighter, and more.<code>ss01–ss08</code></p></div>
+<div><b>Color palettes</b><p>Light, dark, and green inks, or colors you choose.<code>COLR CPAL</code></p></div>
+<div><b>Glyph widths</b><p>The score bar, where each mark is one step and every other letter shrinks to nothing. Click-to-accept uses the same trick: the width of a marked phrase spells a number that names its fix, so the page never needs its own copy of the rules.<code>ss06 ss08</code></p></div>
+<div><b>Text features</b><p>Joined letters, number spacing, and footnote numbers, for unmarked letters.<code>liga pnum sups</code></p></div></div>
+<div class="cols"><div><h3>Learned from past edits: the missing serial comma</h3>
+<p class="soft">“Docs, guides and tools” needs a comma, but “In short, cats and dogs” doesn’t. Five patterns learned from existing edited drafts tell them apart. On 32 newer drafts kept out of training, they found twice as many missing commas as a simple rule.</p>
+<div class="bar"><span>Simple rule</span><i style="width:31.25%"></i><b>10 of 32</b></div><div class="bar n"><span>Learned</span><i style="width:62.5%"></i><b>20 of 32</b></div>
+<p class="hint">20 of its 22 marks were right. Claude judged the answers against the house rule, and made small adjustments after seeing these drafts, so treat this as slightly optimistic.</p></div>
+<div><h3>What it can’t do</h3><ul class="plain"><li>Judge meaning: unclear pronouns, tense, repeated ideas, or rewrites</li><li>Tell quotes from prose, so it marks both</li><li>See past the end of a line. This page keeps marked phrases on one line, but in other apps a mark can vanish when its phrase wraps.</li><li>Change your text. Here the page does that when you accept a fix. Other apps only show the marks.</li></ul>
+<p class="hint">A model for filler words was tried too. It couldn’t predict which ones editors cut, so those follow a written rule.</p></div></div>
+</section>
+
+<section id="get"><h2>Download the font</h2>
+<p><span>Install the desktop font to try it in your own apps, or use the web font on a site. This is an early prototype, tested only on this page and in macOS’s text engine.</span></p>
+<div class="btns"><b>Desktop (TTF)</b><button type="button" data-f="Stet-Regular.ttf">Regular</button><button type="button" data-f="Stet-Bold.ttf">Bold</button><button type="button" data-f="Stet-Italic.ttf">Italic</button></div>
+<div class="btns two"><b>Web (WOFF2)</b><button type="button" data-f="Stet-Regular.woff2">Regular</button><button type="button" data-f="Stet-Bold.woff2">Bold</button><button type="button" data-f="Stet-Italic.woff2">Italic</button></div>
+<p class="soft" id="dl" role="status"></p>
+<div class="steps">
+<div><h3>Mac apps</h3><p class="soft">Open the file and click Install. Where an app supports it, the Fonts panel (⌘T) has a Typography menu with the same settings as above.</p></div>
+<div><h3>Word on Windows</h3><p class="soft">In Font &gt; Advanced, turn on “Use Contextual Alternates,” then pick a stylistic set. Not tested yet.</p></div>
+<div><h3>Websites and web editors</h3><p class="soft">Marks are on by default. Use <code>font-feature-settings</code> for looks and rules: <code>"ss05"</code> is the highlighter, <code>"cv02"</code> ignores numbers. Set strictness with <code>font-variation-settings: "STRC" 0</code> to <code>100</code>.</p></div>
+<div><h3>Google Docs</h3><p class="soft">Not possible, because Docs doesn’t accept custom fonts.</p></div></div>
+<p class="soft"><span>Letters are from <a href="https://github.com/productiontype/Newsreader">Newsreader</a>, under the <a href="https://openfontlicense.org">SIL Open Font License</a>, which also covers this font. Inspired by <a href="https://github.com/context-dot-dev/slopsans">Slop Sans</a> and <a href="https://geist-mono-highlight.vercel.app">Geist Mono Highlight</a>.</span></p>
+</section>
+<script>{
+const $=i=>document.getElementById(i),q=s=>document.querySelectorAll(s),el=$('draft'),f=$('set'),T=__TEXTS__,J='\u2060';
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+$('rules').innerHTML=__RULES__.map(([a,b])=>`<div><b>${a}</b><span class="k">${b}</span></div>`).join('');
+const GROUPS=__GROUPS__,LEVELS=[[0,'Clear mistakes only. Skips wordy phrases and questions.'],[30,'All fixes, no questions.'],[50,'All fixes, plus questions worth a second look.'],[100,'Everything, including each “just,” “very,” and “really.”']];
+$('cv').innerHTML=GROUPS.map((g,i)=>`<label><input type="checkbox" id="cv0${i+1}" checked><span>${g}</span><output id="n${i+1}" for="cv0${i+1}"></output></label>`).join('');
+
+// ---- line wraps. Browsers shape each line on its own, so a wrap inside a marked phrase would hide the phrase from the font.
+// Spaces, hyphens, and slashes inside those phrases become their no-break forms, and the space before a missing serial comma
+// becomes U+2005, which the font always draws with a caret. Lengths never change, and `text` always holds the normal characters.
+const NB='\u00a0',CARET='\u2005',HOLD={' ':NB,'-':'\u2011','/':'\u2215'},GLUE=__GLUE__.map(p=>new RegExp(p,'g')),LIST=new RegExp(__LIST__,'g');
+const plain=s=>s.replace(/[\u00a0\u2005]/g,' ').replace(/\u2011/g,'-').replace(/\u2215/g,'/').replace(/\r\n?/g,'\n');
+const probe=document.body.appendChild(Object.assign(document.createElement('div'),{className:'probe',ariaHidden:'true'})),seen=new Map(),held=new Map();
+const carets=p=>{if(seen.has(p))return seen.get(p);const c=[...p.matchAll(LIST)].map(m=>m.index+m[0].lastIndexOf(' ',m[0].length-2)),hit=[];
+ if(c.length){probe.textContent=p;const n=probe.firstChild,g=document.createRange();for(const i of c){g.setStart(n,i);g.setEnd(n,i+1);if(g.getBoundingClientRect().width>7)hit.push(i)}}
+ if(seen.size>400)seen.clear();seen.set(p,hit);return hit};
+const glue=(p,col=1e6)=>{const key=col+p;if(held.has(key))return held.get(key);let o=p.split('');
+ for(const r of GLUE)for(const m of p.matchAll(r)){let a=m.index,b=a+m[0].length;const n=[];for(let i=a;i<b;i++)if(HOLD[p[i]])n.push(i);if(!n.length)continue;
+  const w=o.slice();for(const i of n)w[i]=HOLD[p[i]];while(a>0&&w[a-1]!==' ')a--;while(b<w.length&&w[b]!==' ')b++;if(b-a<=col)o=w}
+ for(const i of carets(p))o[i]=CARET;const s=o.join('');if(held.size>600)held.clear();held.set(key,s);return s};
+const cols=()=>{const c=getComputedStyle(el);return Math.floor((el.clientWidth-parseFloat(c.paddingLeft)*2)/parseFloat(c.fontSize)/.47)};
+
+// ---- the editor: `text` is the draft, and each line is redrawn from it with light Markdown styling
+let text='',sel=[0,0],drawn=[],width=60;
+const dim=s=>`<i class="md">${s}</i>`;
+const inline=s=>esc(s).replace(/\*\*(?=\S)(.+?)\*\*/g,(_,x)=>`${dim('**')}<strong>${x}</strong>${dim('**')}`).replace(/(^|[^*\w])\*(?=[^*\s])([^*]+?)\*(?![*\w])/g,(_,a,x)=>`${a}${dim('*')}<em>${x}</em>${dim('*')}`).replace(/\[\^(\d+)\]/g,(_,x)=>`${dim('[^')}<span class="fn">${x}</span>${dim(']')}`);
+const line=(s,last)=>{const h=/^(#{1,3})([ \u00a0])(.*)$/s.exec(s),b=h?dim(h[1]+h[2])+`<strong class="h">${inline(h[3])}</strong>`:inline(s);return b+(last?s?'':'<br>':'\n')};
+const render=()=>{const L=text.split('\n'),H=L.map((s,i)=>line(glue(s,/^#{1,3} /.test(s)?Math.floor(width/1.4):width),i===L.length-1));
+ while(el.childNodes.length>H.length)el.lastChild.remove();
+ H.forEach((h,i)=>{if(drawn[i]===h&&el.childNodes[i])return;const n=document.createElement('span');n.innerHTML=h;el.childNodes[i]?el.childNodes[i].replaceWith(n):el.append(n)});
+ drawn=H;el.classList.toggle('empty',!text)};
+const at=(n,o)=>{const r=document.createRange();r.setStart(el,0);r.setEnd(n,o);return r.toString().length};
+const spot=o=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,p=null;while(n=w.nextNode()){if(o<n.length||(o===n.length&&!n.data.endsWith('\n')))return[n,o];o-=n.length;p=n}return[el.lastChild||el,0]};
+const select=(a,z=a)=>{sel=[a,z];if(document.activeElement===el)getSelection().setBaseAndExtent(...spot(a),...spot(z))};
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&el.contains(s.anchorNode)&&el.contains(s.focusNode)){const r=s.getRangeAt(0);sel=[at(r.startContainer,r.startOffset),at(r.endContainer,r.endOffset)]}});
+
+// ---- drafts, undo, saving
+let tab='essay',texts={...T},past=[],next=[],stamp=0,kind='',timer;
+const now=()=>({v:text,s:sel}),mark=k=>{const d=Date.now();if(k!==kind||d-stamp>700||k==='step'){past.push(now());if(past.length>200)past.shift()}next=[];stamp=d;kind=k};
+const state=()=>({tab,texts,view:f.view.value,look:f.look.value,ink:f.ink.value,level:+$('level').value,off:GROUPS.map((_,i)=>i+1).filter(i=>!$('cv0'+i).checked),inkA:$('inkA').value,inkB:$('inkB').value,liga:$('liga').checked,pnum:$('pnum').checked});
+const keep=()=>window.claude?.hot?.snapshot?.(state);
+const put=(v,a,z=a)=>{shut();text=texts[tab]=v;render();select(a,z);$('reset').disabled=v===T[tab];clearTimeout(timer);timer=setTimeout(count,120);keep()};
+const replace=(a,z,s,k='step')=>{mark(k);put(text.slice(0,a)+s+text.slice(z),a+s.length)};
+const go=(from,to)=>{const s=from.pop();if(!s)return;to.push(now());kind='';put(s.v,...s.s)};
+const locked=()=>el.contentEditable==='false';
+el.addEventListener('beforeinput',e=>{const k=e.inputType;if(k==='historyUndo'){e.preventDefault();return go(past,next)}if(k==='historyRedo'){e.preventDefault();return go(next,past)}
+ if(e.isComposing||k==='insertCompositionText'||k==='deleteCompositionText')return;e.preventDefault();
+ const g=e.getTargetRanges?.()[0];let[a,z]=g?[at(g.startContainer,g.startOffset),at(g.endContainer,g.endOffset)]:sel;
+ if(k==='insertParagraph'||k==='insertLineBreak')return replace(a,z,'\n');
+ if(k.startsWith('delete')){if(a===z){if(k.endsWith('Forward'))z=Math.min(text.length,z+1);else a=Math.max(0,a-1)}if(a!==z)replace(a,z,'',z-a>1?'step':k);return}
+ if(k.startsWith('insert')){const s=plain(e.data??e.dataTransfer?.getData('text/plain')??'');if(s||a!==z)replace(a,z,s,k==='insertText'?k:'step')}});
+el.addEventListener('compositionstart',()=>mark('step'));
+el.addEventListener('compositionend',()=>{const v=plain(el.textContent),a=sel[1];drawn=[];put(v,a)});
+const wrap=m=>{let[a,z]=sel;const n=m.length,on=text.slice(a-n,a)===m&&text.slice(z,z+n)===m&&text[a-n-1]!=='*';mark('step');if(on)put(text.slice(0,a-n)+text.slice(a,z)+text.slice(z+n),a-n,z-n);else put(text.slice(0,a)+m+text.slice(a,z)+m+text.slice(z),a+n,z+n)};
+el.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||locked())return;const k=e.key.toLowerCase(),d=()=>e.preventDefault();
+ if(k==='z'){d();e.shiftKey?go(next,past):go(past,next)}else if(k==='y'&&e.ctrlKey){d();go(next,past)}else if(k==='b'){d();wrap('**')}else if(k==='i'){d();wrap('*')}else if(k==='enter'){d();if(on())atCursor()}});
+for(const k of['copy','cut'])el.addEventListener(k,e=>{const[a,z]=sel;if(a===z)return;e.preventDefault();e.clipboardData.setData('text/plain',text.slice(a,z).replaceAll(J,''));if(k==='cut'&&!locked())replace(a,z,'')});
+
+// ---- settings become font features and axes
+const on=()=>f.view.value==='all',axis=()=>LEVELS[$('level').value][0];
+const offs=()=>GROUPS.map((_,i)=>`cv0${i+1}`).filter(i=>!$(i).checked),css=a=>a.map(x=>`"${x}" ${x==='-liga'?0:1}`.replace('-','')).join(',');
+const apply=()=>{shut();const v=f.view.value;
+ el.style.fontFeatureSettings=css(['calt',...offs(),v==='clean'?'ss01':f.look.value||'ss07',$('liga').checked?'liga':'-liga',...($('pnum').checked?['pnum']:[])]);
+ el.style.setProperty('--strict',v==='clean'?Math.min(50,axis()):axis());el.classList.toggle('off',v==='none');
+ el.contentEditable=v==='clean'?'false':'plaintext-only';el.tabIndex=0;if(v==='clean')el.setAttribute('aria-readonly','true');else el.removeAttribute('aria-readonly');
+ $('levelT').textContent=LEVELS[$('level').value][1];
+ for(const e of q('.work .k'))for(const c of['green','own'])e.classList.toggle(c,f.ink.value===c);
+ $('fsLook').disabled=$('fsInk').disabled=!on();$('fsLevel').disabled=$('fsRules').disabled=v==='none';ink();count();keep()};
+// your own ink: the font keeps its shapes, and the page overrides the palette's colors
+const sheet=document.head.appendChild(document.createElement('style'));let inkN=0;
+const ink=()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,bg=dark?22:255,w=dark?.4:.2;
+ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=c=>'#'+c.map(x=>Math.round(x).toString(16).padStart(2,'0')).join(''),A=rgb($('inkA').value),B=rgb($('inkB').value);
+ const pen=c=>hex(dark?c.map(x=>x+(255-x)*.35):c),wash=c=>hex(c.map(x=>bg+(x-bg)*w)),n=`--own${inkN^=1}`;
+ sheet.textContent=`@font-palette-values ${n}{font-family:KF;base-palette:0;override-colors:0 ${pen(A)},1 ${pen(B)},2 ${wash(A)},3 ${wash(B)}}:root .k.own.own.own{font-palette:${n}}`};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',ink);new MutationObserver(ink).observe(document.documentElement,{attributeFilter:['data-theme']});
+// drawing the marks in: one sweep of the DRAW axis
+const draw=()=>{if(!on())return;el.classList.remove('draw');void el.offsetWidth;el.classList.add('draw')};
+el.addEventListener('animationend',()=>el.classList.remove('draw'));
+
+// ---- the score. The font turns every mark into a step of fixed width, so the bar's length is the count.
+const STEP=.06,READ=__READ__,gauge=probe.cloneNode();gauge.className='probe gauge';document.body.append(gauge);
+__ACCEPT__
+// a line's marks, read from the widths of its letters. The gauge holds the same markup as the draft, so both are shaped alike.
+const known=new Map(),INK=/[\x20-\x7e\u00a0\u2005\u2011\u2215–—‘’“”]/;
+const rules=()=>`${axis()}|${offs()}`;
+const readAll=(L,H)=>{const k=rules(),need=[...new Set(H.map((_,i)=>i))].filter(i=>!known.has(k+H[i]));if(!need.length)return;
+ gauge.style.fontVariationSettings=`"STRC" ${axis()}`;gauge.style.fontFeatureSettings=css(['calt','ss08',...offs()]);
+ gauge.innerHTML=need.map(i=>`<div>${H[i]}</div>`).join('');const r=document.createRange();
+ need.forEach((i,n)=>{const codes=[];let at=0;const w=document.createTreeWalker(gauge.children[n],NodeFilter.SHOW_TEXT);let x;
+  while(x=w.nextNode()){const dig=(a,z)=>{r.setStart(x,a);r.setEnd(x,z);const c=Math.round(r.getBoundingClientRect().width);if(!c)return;if(z-a===1){if(INK.test(x.data[a]))codes[at+a]=c;return}const m=(a+z)>>1;dig(a,m);dig(m,z)};if(x.length)dig(0,x.length);at+=x.length}
+  known.set(k+H[i],marksOf(L[i],codes,READ))});gauge.textContent=''};
+const read=s=>{const h=line(glue(s),true);readAll([s],[h]);return known.get(rules()+h)};
+const marksAt=i=>{const L=text.split('\n'),h=drawn[i];if(h===undefined)return[];readAll([L[i]],[h]);return known.get(rules()+h)};
+let ready=false;
+const count=()=>{clearTimeout(timer);if(!ready)return;const L=text.split('\n'),H=drawn,k=rules(),need=L.map((_,i)=>i).filter(i=>!known.has(k+H[i]));
+ if(need.length){if(known.size>3000)known.clear();const some=need.slice(0,8);readAll(some.map(i=>L[i]),some.map(i=>H[i]));if(need.length>8){timer=setTimeout(count,0);return}}
+ const M=H.flatMap(h=>known.get(k+h)||[]),red=M.filter(isFix).length,blue=M.length-red,words=(text.match(/[A-Za-z0-9][\w'’.-]*/g)||[]).length;
+ GROUPS.forEach((_,g)=>$('n'+(g+1)).textContent=M.filter(m=>m.group===g+1).length||'');
+ const m=$('meter'),html=H.filter(Boolean).map(h=>`<span>${h.replace(/\n$|<br>$/,'')}</span>`).join('');if(m.dataset.h!==html){m.innerHTML=html;m.dataset.h=html}
+ m.style.fontFeatureSettings=css(['calt','ss06',...offs()]);m.style.fontVariationSettings=`"STRC" ${axis()}`;m.style.fontSize=Math.min(130,m.clientWidth/Math.max(1,M.length*STEP)-.5)+'px';
+ const s=(n,w)=>`${n} ${w}${n===1?'':'s'}`;$('scoreT').textContent=!words?'The score appears as you write.':M.length?`${s(red,'fix').replace('fixs','fixes')}, ${s(blue,'question')}. That’s ${Math.round(M.length/words*1000)/10} marks per 100 words.`:'No marks. Nothing to fix here.';
+ $('all').disabled=!red||f.view.value==='none';$('all').textContent=red>1?`Accept all ${red} fixes`:red?'Accept 1 fix':'Accept all fixes';$('undo').disabled=!past.length;
+ const n=(text.match(/\u2060+/g)||[]).length;$('msg').textContent=n?'You’ve let some marks in this draft stand.':'Nothing left alone yet. Click a mark and choose “Let it stand.”';$('unstet').hidden=!n};
+
+// ---- click a mark to accept its fix or let it stand
+const menu=$('menu'),lines=()=>text.split('\n'),startOf=i=>lines().slice(0,i).reduce((a,s)=>a+s.length+1,0);let now_=null,byKey=false;
+const rangeOf=(a,z)=>{const r=document.createRange();r.setStart(...spot(a));r.setEnd(...spot(z));return r};
+const under=(x,y)=>{if(!on())return null;const i=[...el.childNodes].findIndex(n=>[...n.getClientRects()].some(b=>y>=b.top-14&&y<=b.bottom+4));let best=null,d0=1e9;
+ for(const k of[i-1,i,i+1]){if(k<0||k>=el.childNodes.length)continue;const base=startOf(k);
+  for(const m of marksAt(k))for(const b of rangeOf(base+m.a,base+m.z).getClientRects()){if(x<b.left-6||x>b.right+6||y<b.top-4||y>b.bottom)continue;const d=Math.abs(x-(b.left+b.right)/2)-b.width/2;if(d<d0){d0=d;best={line:k,base,m}}}}
+ return best};
+const shut=back=>{if(!now_)return;now_=null;menu.hidePopover();$('glow').textContent='';if(back&&byKey)el.focus()};
+// the menu follows its word when the page scrolls or a phone keyboard opens, and closes once the word is out of sight
+const place=()=>{if(!now_)return;const{base,m}=now_,r=rangeOf(base+m.a,base+m.z),R=[...r.getClientRects()].filter(b=>b.width),b=R[0],o=$('glow').getBoundingClientRect(),v=window.visualViewport,top=v?.offsetTop||0,end=top+(v?.height||innerHeight);
+ if(!b||b.bottom<top||b.top>end)return shut();
+ // a box behind the text: the browser's own highlight would clip a correction that is wider than its word
+ $('glow').replaceChildren(...R.map(b=>{const i=document.createElement('i');i.style.cssText=`left:${b.left-o.left-3}px;top:${b.top-o.top+b.height*.36}px;width:${b.width+6}px;height:${b.height*.62}px`;return i}));
+ const w=menu.offsetWidth,g=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2))+'px';menu.style.top=(b.bottom+g+12<end?b.bottom+4:Math.max(top+8,b.top-g-4))+'px'};
+const show=(h,key)=>{const{base,m}=h,t=lines()[h.line],word=t.slice(m.a,m.z),e=editOf(t,m),q=x=>`<b>${esc(x)}</b>`;now_=h;byKey=key;
+ $('menuT').innerHTML=m.kind==='fix'?(word.trim()==='-'&&m.to===' '?'Replace the hyphen with a space':`<s>${esc(word)}</s> → ${q(m.to.trim())}`):m.kind==='close'?'Remove this space':m.kind==='comma'?'Add a comma here?':m.kind==='ask'?(e?`Do you need ${q(word)}?`:`${q(word.replace(/^, /,''))} is worth a second look`):`Cut <s>${esc(word)}</s>`;
+ $('menuG').textContent=GROUPS[m.group-1]+(m.kind==='ask'&&!e?'. No set fix, so edit it yourself or let it stand.':'');$('yes').hidden=!e;$('yes').textContent=m.kind==='comma'?'Add comma':e&&m.kind!=='fix'&&m.kind!=='close'?'Cut it':'Accept';
+ menu.showPopover();place();if(key)(e?$('yes'):$('no')).focus()};
+const settle=(i,t,a)=>{const L=lines(),b=startOf(i);mark('step');L[i]=t;shut(true);put(L.join('\n'),b+a)};
+$('yes').onclick=()=>{if(!now_)return;const{line:i,m}=now_,t=lines()[i],[a,z,s]=editOf(t,m);settle(i,t.slice(0,a)+s+t.slice(z),a+s.length)};
+$('no').onclick=()=>{if(!now_)return;const{line:i,m}=now_,t=lines()[i],n=standIn(t,m,read);settle(i,n,m.z+n.length-t.length)};
+for(const b of[$('yes'),$('no')])b.onmousedown=e=>e.preventDefault();      // the draft keeps the cursor
+el.addEventListener('click',e=>{if(!getSelection().isCollapsed)return shut();const h=under(e.clientX,e.clientY);shut();if(h)show(h,false)});
+let hover=0;el.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.buttons||hover)return;hover=requestAnimationFrame(()=>{hover=0;el.classList.toggle('hit',!!under(e.clientX,e.clientY))})});
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!el.contains(e.target))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&now_){e.preventDefault();shut(true)}});
+addEventListener('scroll',place,{passive:true,capture:true});addEventListener('resize',place);window.visualViewport?.addEventListener('resize',place);window.visualViewport?.addEventListener('scroll',place);
+const atCursor=()=>{const L=lines(),all=L.flatMap((_,i)=>{const base=startOf(i);return marksAt(i).map(m=>({line:i,base,m}))}),h=all.find(h=>h.base+h.m.z>=sel[0]&&(h.base+h.m.z>sel[0]||h.base+h.m.a<sel[0]))||all[0];if(!h)return;
+ select(h.base+h.m.a);const b=rangeOf(h.base+h.m.a,h.base+h.m.z).getBoundingClientRect();if(b.top<60||b.bottom>innerHeight-140){scrollBy({top:b.top-innerHeight/2,behavior:'instant'});setTimeout(()=>show(h,true),60)}else show(h,true)};
+// accepting can bring up a new mark ("fast !" becomes "fast!"), so go again until none are left
+$('all').onclick=()=>{shut();let t=text,done=0;for(let n=0;n<6;n++){let hit=0;t=t.split('\n').map(s=>{const M=read(s);hit+=M.filter(isFix).length;return acceptAll(s,M)}).join('\n');done+=hit;if(!hit)break}
+ mark('step');put(t,Math.min(sel[0],t.length));count();$('said').textContent=`${done} fixes accepted.`};
+$('undo').onclick=()=>{shut();go(past,next);count()};
+$('unstet').onclick=()=>{mark('step');put(text.replaceAll(J,''),0);count()};
+
+const open=k=>{shut();tab=k;past=[];next=[];kind='';text=texts[k];sel=[0,0];render();for(const b of q('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===k);
+ $('reset').textContent=k==='own'?'Clear':'Reset draft';$('reset').disabled=text===T[k];count();draw()};
+for(const b of q('[data-t]'))b.onclick=()=>{open(b.dataset.t);keep();if(tab==='own'&&!locked()){el.focus();select(text.length)}};
+$('reset').onclick=()=>{mark('step');put(T[tab],0);draw()};$('again').onclick=draw;
+f.onsubmit=e=>e.preventDefault();document.querySelector('.work').addEventListener('input',e=>{if(e.target.form!==f)return;if(e.target.type==='color')$('inkOwn').checked=true;apply();if(e.target.name==='look'||e.target.name==='view')draw()});
+const samples=()=>{for(const e of q('.rules .k'))e.textContent=glue(plain(e.textContent))};
+const start=d=>{if(d?.texts){texts={...T,...d.texts};f.view.value=d.view==='fixes'?'all':d.view||'all';f.look.value=d.look||'';f.ink.value=d.ink||'';$('level').value=d.level??(d.strict?3:d.view==='fixes'?1:2);
+  for(const i of d.off||[])$('cv0'+i).checked=false;if(d.inkA)$('inkA').value=d.inkA;if(d.inkB)$('inkB').value=d.inkB;$('liga').checked=d.liga??true;$('pnum').checked=!!d.pnum}
+ width=cols();apply();open(d?.tab in T?d.tab:'essay')};
+const fresh=()=>{seen.clear();known.clear();held.clear();drawn=[];width=cols();samples();render();if(document.activeElement===el)select(...sel);count()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+Promise.all(['20px','700 20px','italic 20px'].map(x=>document.fonts.load(x+' KF').catch(()=>0))).then(()=>{ready=true;fresh();draw()});
+new ResizeObserver(()=>{const c=cols();if(c!==width){width=c;render();if(document.activeElement===el)select(...sel)}count()}).observe(el.parentElement);
+
+const dl=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null),say=s=>$('dl').textContent=s,OFF='Downloads aren’t available in this view. Open the page on claude.ai while signed in.';
+dl.then(d=>{if(!d)say(OFF)});
+for(const b of q('[data-f]'))b.onclick=async()=>{const d=await dl;if(!d)return say(OFF);
+ b.disabled=true;say('Preparing the file…');
+ try{const r=await fetch(b.dataset.f);if(!r.ok)throw{};await d.save({filename:b.dataset.f,data:await r.blob()});say(`Saved ${b.dataset.f}.`)}
+ catch(e){say(e.code==='declined'?'Download canceled.':e.code==='rate_limited'?'Another download is still open. Try again in a moment.':e.code?OFF:'Couldn’t load the file. Try again.')}
+ b.disabled=false};
+}</script></body></html>
