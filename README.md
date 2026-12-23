@@ -12,19 +12,81 @@ The text above is plain text. The typeface finds the slips, strikes them out, an
 
 **Question:** how much of Kate Lee's copy editing fits inside a single font file?
 
-**Answer so far:** most of the mechanical rules, plus one small learned model. Anything that depends on meaning still needs KatePass or Kate.
+**Answer so far:** many of the mechanical rules, plus one small learned model. Anything that depends on meaning still needs KatePass or Kate.
 
 KatePass takes 3 to 4 minutes in Quick mode and about 30 in Full. That is fine for a finished draft, and too slow while you're writing one. Stet covers the part that doesn't need a language model, so the draft is cleaner before KatePass sees it.
 
-### How it works
+### What's in the font
 
-A font can swap one letter shape for another depending on the letters around it. That is how "fi" becomes a joined letter. Stet uses the same OpenType feature (`calt`) to spot "utilize" and swap in letters with a strike through them and "use" drawn above.
+Red marks are fixes. Blue marks are questions, where the answer depends on the sentence.
 
-- **Hand-written rules** cover wordy phrases, numbers and dates, spelling and hyphens, names, job titles, pronouns, punctuation, and fillers. Red marks are fixes. Blue marks are questions.
-- **One learned model** finds missing serial commas. It is five word patterns learned from past edited drafts, not a neural network. The font remembers how a list began and decides at "and" or "or."
-- **The editor page** adds what a font can't do: click a mark to accept the fix or let it stand, or accept all fixes at once. The page has no rules of its own. It asks the font which fix it drew.
+| Rule group | What it catches |
+|---|---|
+| Wordy phrases | "in order to" → "to," "due to the fact that" → "because" |
+| Numbers and dates | "3 engineers" → "three engineers," "40%" → "40 percent," "9pm" → "9 p.m." |
+| Spelling and hyphens | "co-founder" → "cofounder," "to login" → "to log in" |
+| Names and terms | "Tiktok" → "TikTok," "Github" → "GitHub" |
+| Job titles | "our Head of Sales" → "our head of Sales" |
+| Pronouns | "he or she can" → "they can" |
+| Punctuation and typos | exclamation points, stray spaces, doubled words, and dashes |
+| Serial commas | "docs, guides and tools" gets a caret where the comma is missing |
+| Fillers and hedges | "actually helps," "sort of a" |
+
+### What it makes possible
+
+- **Fix small things as you write them,** so the draft is cleaner before KatePass or an editor sees it.
+- **Keep the draft on your machine.** The font needs no server, account, or API key, and it works offline.
+- **Add marks to a web editor without building a checker.** No code scans what you type.
+- **Choose how strict it is,** from clear mistakes only to every filler word, and turn each rule group on or off.
+- **Accept fixes with a click,** using the editor page in this repo.
 
 ![The editor with a mark opened, offering Accept and Let it stand](docs/images/editor.png)
+
+### How this is possible: a little OpenType
+
+A font file is more than a set of drawings. OpenType, the format behind most fonts, also lets it carry rules for which drawing to use when. Before text appears, the browser or operating system runs those rules on the line. That is how "f" followed by "i" becomes one joined letter. The characters you typed never change, only the shapes drawn for them.
+
+This is the whole trick, in the language fonts use for it:
+
+```
+feature calt {
+  sub u t i l i z e by utilize_marked;
+} calt;
+```
+
+When these seven letters appear in a row, draw this other shape instead. If that shape is the word with a line through it and "use" on top, the font has made an edit. The real rules also check where words begin and end, and carry over a capital letter.
+
+| Feature | What it normally does | What Stet does with it |
+|---|---|---|
+| Contextual alternates (`calt`) | Smooths how letters connect | Runs every editing rule |
+| Color layers (`COLR`, `CPAL`) | Makes multicolored letters and emoji | Draws red and blue marks over black text |
+| Stylistic sets (`ss01` to `ss08`) | Offers alternate letter styles | Switches to clean copy, highlighter, or hand-drawn marks |
+| Character variants (`cv01` to `cv09`) | Swaps single letters | Turns each rule group on or off |
+| Variable axes (`fvar`) | Makes a font bolder or wider | Sets strictness, and animates the marks |
+
+**Finding a missing comma** takes memory, and fonts have none. So after a comma, Stet swaps the space for an identical-looking one that stands for "a list may have started here." Each following space passes that note along, and at "and" or "or" the last one decides whether to draw the caret. The five patterns behind that decision are the only learned part, and they are not a neural network. Everything else is a hand-written rule.
+
+**Telling the page what to fix** uses one more stylistic set, which gives each marked phrase a width that works like a code number. The page measures it on a hidden copy of the text and looks up the fix, so a click always applies what the font drew.
+
+### Use it on your own page
+
+```css
+@font-face {
+  font-family: Stet;
+  src: url(Stet-Regular.woff2) format("woff2");
+}
+
+.draft {
+  font-family: Stet, serif;
+  line-height: 2;
+}
+
+/* Only clear mistakes. 100 marks every filler word. */
+.draft.relaxed { font-variation-settings: "STRC" 0; }
+
+/* Highlighter style */
+.draft.highlighter { font-feature-settings: "ss05"; }
+```
 
 ### Results
 
