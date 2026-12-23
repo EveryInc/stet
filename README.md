@@ -6,7 +6,7 @@ Sick of waiting for a full KatePass run? Stet marks the mechanical fixes while y
 
 The text above is plain text. The typeface finds the slips, strikes them out, and draws the correction. "Stet" is the proofreader's word for "let it stand."
 
-**Try it:** [the live editor](https://claude.ai/artifact/4AVgNbVg6DcPJMWSkU2SvQ) (you need access to the artifact), or clone this repo, run `python3 -m http.server`, and open `http://localhost:8000`.
+**Try it:** [the live editor](https://claude.ai/artifact/4AVgNbVg6DcPJMWSkU2SvQ), or clone this repo, run `python3 -m http.server`, and open `http://localhost:8000`.
 
 ## The experiment
 
@@ -49,10 +49,6 @@ Read these with care. The rough draft was written with the rules in mind, and a 
 - Outside this editor, a mark can vanish when its phrase wraps across two lines.
 - A phrase that is only partly bold or italic isn't marked.
 - Not tested in Safari, on a real phone, or in Word, Pages, or Obsidian.
-
-### Before this goes public
-
-The rules come from Every's house style, and the font corrects misspellings of three teammates' names. Check with Kate, and take the names out of `rules.py`, before sharing this outside Every.
 
 ### Credits
 
